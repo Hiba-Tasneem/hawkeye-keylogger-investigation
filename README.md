@@ -15,7 +15,22 @@ Comprehensive investigation of the **HawkEye Keylogger (Reborn v9)** incident (`
 | **Staging & C2 Infrastructure** | Payload Host: `proforma-invoices.com` (`217.182.138.150`, OVH SAS, ASN 16276, Roubaix, France) \| SMTP Exfil Server: `23.229.162.69` (ESMTP Exim 4.91) |
 | **Exfiltration Mailbox** | `sales.del@macwinlogistics.in` (Automated 10-minute keystroke & credential dumps) |
 | **MITRE ATT&CK Tactics** | Initial Access, Execution, Stealth, Credential Access, Discovery, Collection, Command and Control, Exfiltration |
-| **Completion Proof** | `https://cyberdefenders.org/blueteam-ctf-challenges/achievements/whymewhy1234567890/hawkeye/` |
+| **Completion Proof** | Lab solved on CyberDefenders; the achievement page can be shown on request |
+
+---
+
+## Tools Used
+
+| Step | Tool |
+| :--- | :--- |
+| Analysis workstation | Kali Linux (VMware) |
+| Packet analysis: protocol filters, Follow TCP Stream, Endpoints, Export HTTP Objects | Wireshark |
+| File hashing (MD5, SHA-1, SHA-256) | CertUtil |
+| Malware reputation check | VirusTotal |
+| Decoding Base64 SMTP and email content | Online Base64 decoder (base64decode.org) |
+| IP ownership and location of `217.182.138.150` | Online IP geolocation lookup |
+
+**Not used:** the lab supplies only a packet capture, so no SIEM, EDR, sandbox or live endpoint was involved. The payload was exported and hashed but never executed.
 
 ---
 
@@ -61,15 +76,15 @@ Comprehensive investigation of the **HawkEye Keylogger (Reborn v9)** incident (`
 
 4. **SMTP Exfiltration & Base64 Decoding (`smtp`, `tcp.stream eq 21`)**
    - Observed periodic outbound SMTP connections from `10.4.10.132` to `23.229.162.69` (ESMTP Exim 4.91) every **10 minutes** (Frames `3179`, `3310`, `3397`, `3482`, `3597`, `3852`, `3930`).
-   - Followed TCP Stream 21 and decoded Base64 `AUTH LOGIN` and MIME payloads using CyberChef:
+   - Followed TCP Stream 21 and decoded the Base64 `AUTH LOGIN` and MIME payloads with an online Base64 decoder (base64decode.org). Passwords found in the lab data are redacted in this write-up:
 
 | Artifact Category | Encoded / Raw Evidence | Decoded Finding |
 | :--- | :--- | :--- |
 | **Attacker SMTP Username** | `c2FsZXMuZGVsQG1hY3dpbmxvZ2lzdGljcy5pbg==` | `sales.del@macwinlogistics.in` |
-| **Attacker SMTP Password** | `U2FsZXNAMjM=` | `Sales@23` |
+| **Attacker SMTP Password** | Base64 `AUTH LOGIN` line (redacted) | Decoded and confirmed; value redacted |
 | **Malware Variant & Subject** | `=?utf-8?B?SGF3a0V5ZSBLZXlsb2dnZXIgLSBSZWJvcm4gdjk...` | `HawkEye Keylogger - Reborn v9` |
-| **Stolen AOL Web Login** | Base64 email body payload (`IE 7.0-9.0`) | User: `roman.mcguire914@aol.com` \| Pass: `P@ssword\$` |
-| **Stolen Outlook POP3 Login** | Base64 email body payload (`pop.pizzajukebox.com:995`) | User: `roman.mcguire` \| Pass: `P@ssword\$` |
+| **Stolen AOL Web Login** | Base64 email body payload (`IE 7.0-9.0`) | User: `roman.mcguire914@aol.com` \| Pass: redacted |
+| **Stolen Outlook POP3 Login** | Base64 email body payload (`pop.pizzajukebox.com:995`) | User: `roman.mcguire` \| Pass: redacted |
 
 ![SMTP 10-Minute Intervals](images/images14-smtp-10-minute-intervals.png)
 ![TCP Stream 21 SMTP Exfiltration](images/images15-tcp-stream-21-smtp-exfil.png)
